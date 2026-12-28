@@ -16,8 +16,14 @@
 # every tool is. Extra lines are looked for only in the files that hold no value
 # of one tool. A tool without one of the files is left out for that file.
 #
-# The commit that an action is pinned to does not count: Dependabot moves it in
-# each repository, and the pull requests are merged days apart.
+# The commit or the vX.Y.Z that an action or a reusable workflow is pinned to does
+# not count: Dependabot and the hub's glyph-pin-rewrite move it in each repository,
+# and the pull requests are merged days apart.
+#
+# release.yml and update-tap.yml are compared only with the tools that have an
+# update-tap.yml: the release.yml of the others has another form. While there is
+# one such tool, missing lines are not counted, because they could be that tool's
+# own. The text of install-notes is never compared.
 #
 # Of go.mod, only the two versions are compared:
 #
@@ -25,7 +31,7 @@
 #
 # The last line of the output is "drift: N". Exits 0 when N is 0, and 1 when it is
 # not. Exits 2 without that line when it cannot tell: a tool could not be read, or
-# fewer than two tools have a file.
+# fewer than two tools have a file (none, for release.yml and update-tap.yml).
 
 set -euo pipefail
 export LC_ALL=C
@@ -47,10 +53,15 @@ trap 'rm -rf "$work"' EXIT
 extract() {
     [ -f "$1/$2" ] || return 1
     name="$3" self="$self" perl -ne '
+        if (defined $notes) {
+            next if /^\s*$/ or /^( *)/ && length $1 > $notes;
+            undef $notes;
+        }
+        $notes = length $1 if /^( *)install-notes:/;
         s/\s#\s.*//;
         s/^\s+|\s+$//g;
         next if $_ eq "" || m{^(#|//)};
-        s/\@[0-9a-f]{40}$//;
+        s/\@([0-9a-f]{40}|v\d+\.\d+\.\d+)$//;
         s/(?<![A-Za-z0-9])\Q$ENV{name}\E(?![A-Za-z0-9])/$ENV{self}/g;
         print "$_\n"' "$1/$2" >"$4.raw" || fail "cannot read the $2 of $3"
     sort -u "$4.raw" >"$4"
@@ -102,9 +113,13 @@ report() {
 }
 
 # compare <file> [extra]: look for missing lines, and with "extra" for extra ones.
+# It needs $least tools that have the file.
+least=2
 compare() {
-    local repo count=0
-    extract . "$1" "$self" "$work/template" || fail "the template has no $1"
+    local repo count=0 mine="$1"
+    # init.sh puts it in its place in a new tool.
+    [ "$1" != .github/workflows/update-tap.yml ] || mine=template/cli/update-tap.yml
+    extract . "$mine" "$self" "$work/template" || fail "the template has no $mine"
     : >"$work/any"
     for repo in $tools; do
         if ! extract "$work/tree/$repo" "$1" "$repo" "$work/tool"; then
@@ -120,14 +135,20 @@ compare() {
         cat "$work/tool" >>"$work/any"
         count=$((count + 1))
     done
-    [ "$count" -ge 2 ] || fail "only $count tool(s) to compare $1 with"
+    [ "$count" -ge "$least" ] || fail "only $count tool(s) to compare $1 with"
 
-    comm -23 "$work/all" "$work/template" >"$work/drifted"
-    report missing "$1" <"$work/drifted"
+    if [ "$count" -ge 2 ]; then
+        comm -23 "$work/all" "$work/template" >"$work/drifted"
+        report missing "$1" <"$work/drifted"
+    else
+        printf 'missing lines not counted: %s is compared with 1 tool\n' "$1"
+    fi
     if [ "${2:-}" = extra ]; then
-        # The commit that GitHub makes in a new copy is the template's own.
+        # Two lines are the template's own: the commit that GitHub makes in a new
+        # copy, and the condition that keeps the template from releasing.
         sort -u "$work/any" | comm -13 - "$work/template" |
-            sed '/Initial commit/d' >"$work/drifted"
+            sed -e '/Initial commit/d' -e "/^if: github\.repository != '$owner\/$self'\$/d" \
+                >"$work/drifted"
         report extra "$1" <"$work/drifted"
     fi
 }
@@ -165,6 +186,17 @@ compare scripts/check.sh
 compare flake.nix
 compare_version go
 compare_version toolchain
+
+# The tools whose release is built on glyph's draft, as the template's is.
+drafted=''
+for repo in $tools; do
+    [ ! -f "$work/tree/$repo/.github/workflows/update-tap.yml" ] || drafted="$drafted $repo"
+done
+printf 'compared the release with:%s\n' "${drafted:- no tool}"
+tools="$drafted"
+least=1
+compare .github/workflows/release.yml extra
+compare .github/workflows/update-tap.yml extra
 
 [ "$drift" = 0 ] || cat <<END
 missing: every tool has the line, and the template does not. extra: the template has it, and no tool does.

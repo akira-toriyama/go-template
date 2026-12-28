@@ -5,11 +5,18 @@
 ## Install
 
 ```sh
+brew install akira-toriyama/tap/go-template
+# or
 go install github.com/akira-toriyama/go-template/cmd/go-template@latest
-nix run github:akira-toriyama/go-template -- --version  # without installing it
+# or without installing it
+nix run github:akira-toriyama/go-template -- --version
 ```
 
-Both build from source. The first reports the version that it installed, and the second reports `dev`.
+The last two build from source. `go install` reports the version that it installed, and `nix run` reports `dev`.
+
+Each [release](https://github.com/akira-toriyama/go-template/releases) has archives for Linux and macOS (amd64 and
+arm64) and `checksums.txt`. To check that an archive was built by a workflow of this repository, run
+`gh attestation verify <archive> --repo akira-toriyama/go-template`.
 
 ## The contract is `go-template --help`
 

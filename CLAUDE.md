@@ -23,6 +23,8 @@ go-template は、akira-toriyama の新しい Go の CLI の repo を作るた�
   `gotemplate` のような別の綴りを書くと、`init.sh` が止まる。
 - 例外は 2 つ。root の `README.md`・`CLAUDE.md` は、`init.sh` が `template/cli/` の 2 つで置き換える。
   `akira-toriyama/go-template` を含む workflow の `if:` の行は、すぐ上のコメントと一緒に `init.sh` が消す。
+- `template/cli/update-tap.yml` は、`init.sh` が `.github/workflows/` に移す。ここでは `.github/workflows/` に置かない。
+  置くと、fleet-sync が tap に書き込む鍵をこの repo にも配る。
 - `init.sh` は、動かした場所の checkout を書き換える。手元で試すときは、一時フォルダに `git clone` した写しで動かす。
   `template.yml` の `copy` が、同じことを pull request ごとに確かめる。
 
@@ -46,7 +48,8 @@ go-template は、akira-toriyama の新しい Go の CLI の repo を作るた�
   `glyph.toml`。push の前に `glyph lint --range origin/main..HEAD` をかける。
 - hub の `.github` repo の fleet-sync が配るファイルは編集しない。次の実行で上書きされる。一覧は
   [fleet-sync.yml](https://github.com/akira-toriyama/.github/blob/main/.github/workflows/fleet-sync.yml) の `MANIFEST=` の
-  行にあり、ほかに `.github/dependabot.yml` も配る。`build.yml` と `govulncheck.yml` はこの repo のもの。
+  行にあり、ほかに `.github/dependabot.yml` も配る。workflow のうち `build.yml`・`govulncheck.yml`・`release.yml`・
+  `template.yml` は、この repo のもの。
 
 文書は、fleet の
 [doc-consistency policy](https://github.com/akira-toriyama/.github/blob/main/docs/doc-consistency-policy.md) に従う。
