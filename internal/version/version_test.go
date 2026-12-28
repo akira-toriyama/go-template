@@ -2,6 +2,7 @@ package version
 
 import (
 	"runtime"
+	"runtime/debug"
 	"testing"
 )
 
@@ -53,8 +54,7 @@ func TestInfo_Human(t *testing.T) {
 	}
 }
 
-// Get returns linker-injected values verbatim, skipping the VCS fallback entirely
-// when Version/Commit/Date are all set.
+// Get returns linker-injected values verbatim when Version/Commit/Date are all set.
 func TestGet_LinkerValuesWinOverVCS(t *testing.T) {
 	restore(t)
 	Version, Commit, Date = "v9.9.9", "deadbeefcafef00d", "2030-12-31T00:00:00Z"
@@ -68,7 +68,7 @@ func TestGet_LinkerValuesWinOverVCS(t *testing.T) {
 }
 
 // With the source-build defaults (Version "dev", empty Commit/Date) Get consults
-// runtime/debug for VCS stamps. Whether the test binary carries them is toolchain
+// runtime/debug. Whether the test binary carries VCS stamps is toolchain
 // dependent, so we only assert it never panics, keeps Version, and reports Go.
 func TestGet_DefaultsReportGoAndDoNotPanic(t *testing.T) {
 	restore(t)
@@ -79,6 +79,45 @@ func TestGet_DefaultsReportGoAndDoNotPanic(t *testing.T) {
 	}
 	if got.Go == "" {
 		t.Fatalf("Go must always be populated: %+v", got)
+	}
+}
+
+// The build infos have the shapes that go1.27.5 embeds, as `go version -m` prints
+// them.
+func TestResolve(t *testing.T) {
+	const (
+		commit = "fc941fc4ac223f5b677e16fd79b4f62fafaeefc1"
+		date   = "2026-12-28T12:03:31Z"
+		pseudo = "v0.0.1-0.20261228120331-fc941fc4ac22"
+	)
+	stamps := []debug.BuildSetting{
+		{Key: "vcs", Value: "git"},
+		{Key: "vcs.revision", Value: commit},
+		{Key: "vcs.time", Value: date},
+	}
+	source := Info{Version: "dev"}
+	released := Info{Version: "v9.9.9", Commit: "deadbeef", Date: "2030-12-31T00:00:00Z"}
+	cases := []struct {
+		name     string
+		in       Info
+		main     string
+		settings []debug.BuildSetting
+		want     Info
+	}{
+		{"go install of a tag", source, "v1.2.3", nil, Info{Version: "v1.2.3"}},
+		{"go install of an untagged commit", source, pseudo, nil, Info{Version: pseudo}},
+		{"checkout", source, pseudo, stamps, Info{Version: "dev", Commit: commit, Date: date}},
+		{"directory without VCS stamps", source, "(devel)", nil, source},
+		{"no module version", source, "", nil, source},
+		{"linker values win", released, "v1.2.3", stamps, released},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			bi := &debug.BuildInfo{Main: debug.Module{Version: c.main}, Settings: c.settings}
+			if got := resolve(c.in, bi); got != c.want {
+				t.Fatalf("resolve() = %+v, want %+v", got, c.want)
+			}
+		})
 	}
 }
 
