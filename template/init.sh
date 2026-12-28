@@ -43,8 +43,8 @@ template_status() {
         --status completed --limit 20 --json conclusion,createdAt,event,url --jq '
             map(select(.event != "pull_request"))[0] // empty
             | [.conclusion, ((now - (.createdAt | fromdate)) / 86400 | floor), .url]
-            | join(" ")' 2>&1)"; then
-        printf 'template check: cannot be read: %s\n' "$run"
+            | join(" ")')"; then
+        printf 'template check: cannot be read\n'
         return 1
     fi
     if [ -z "$run" ]; then
