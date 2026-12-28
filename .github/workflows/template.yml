@@ -61,9 +61,9 @@ jobs:
           ./template/init.sh --ignore-template-status trialcli "The template check's trial tool"
           git commit --quiet -m ':tada:(cli)= start trialcli from the template'
 
-      - uses: akira-toriyama/glyph/.github/actions/install@v8.1.1
+      - uses: akira-toriyama/glyph/.github/actions/install@v8.1.2
         with:
-          version: v8.1.1
+          version: v8.1.2
           token: ${{ github.token }}
 
       - name: Read its commits with glyph
