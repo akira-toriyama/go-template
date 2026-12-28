@@ -69,12 +69,13 @@ The template has no release workflow and no formula or cask for the tap, so ther
 
 `vendorHash` in `flake.nix` is `null` while the tool has no dependency. The script that computes the hash is a standard
 file of fleet-sync, which brings it only once `go.sum` is on `main`. So copy it the first time, from a checkout of
-`.github` beside the new repository:
+`.github` beside the new repository. Import the module in the code first, because `go mod tidy` drops one that nothing
+imports:
 
 ```sh
 go get <module>
 go mod tidy
-git add go.mod go.sum    # nix reads only the files that git knows
+git add -A    # nix reads only the files that git knows
 cp ../.github/fleet/repin-vendorhash.sh scripts/
 sh scripts/repin-vendorhash.sh
 ```
