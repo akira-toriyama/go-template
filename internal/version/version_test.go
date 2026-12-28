@@ -110,6 +110,7 @@ func TestResolve(t *testing.T) {
 		{"directory without VCS stamps", source, "(devel)", nil, source},
 		{"no module version", source, "", nil, source},
 		{"linker values win", released, "v1.2.3", stamps, released},
+		{"linker values win without VCS stamps", released, "v1.2.3", nil, released},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
