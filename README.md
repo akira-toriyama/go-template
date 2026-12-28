@@ -4,13 +4,14 @@
 
 It holds a complete tool that does nothing yet, under the placeholder name `go-template`: it prints its help and its
 version, and answers every other argument with an error. It has no dependency. It builds, passes its tests and runs in
-CI as it is.
+CI as it is. This repository releases nothing: its `release.yml` skips its jobs here.
 
 ## Make a new tool
 
 The steps are for a tool called foo.
 
-1. Create the repository. Its first CI runs pass.
+1. Create the repository. Its first CI runs pass, and they draft no release. The description is also the one that the
+   Homebrew cask shows, and a repository without one cannot build a release.
 
    ```sh
    gh repo create akira-toriyama/foo --public --template akira-toriyama/go-template --clone \
@@ -29,20 +30,26 @@ The steps are for a tool called foo.
    ```
 
 3. Add the repository to [`repos.toml`](https://github.com/akira-toriyama/.github/blob/main/repos.toml) with a pull
-   request to `.github`. Its table says yes to CodeQL's analysis of Go, in the form that
-   [Recommended repo settings](https://github.com/akira-toriyama/.github/blob/main/docs/repo-settings.md) gives. The
-   merge starts the run that sets the repository's basic settings. Then start the run that brings the standard files:
+   request to `.github`. The merge starts the run that sets the repository's basic settings. Then start the run that
+   brings the standard files and the secrets, among them the key for writing to the Homebrew tap:
+
+   ```toml
+   [repos.foo]
+   codeql = ["go"]
+   immutable-releases = true
+   ```
 
    ```sh
    gh workflow run fleet-sync.yml -R akira-toriyama/.github -f only-repo=foo -f dry-run=false
    ```
 
-4. Make the settings that no run makes. The script is in a checkout of `.github`, and the page of step 3 says what each
+4. Make the settings that no run makes. The script is in a checkout of `.github`, and
+   [Recommended repo settings](https://github.com/akira-toriyama/.github/blob/main/docs/repo-settings.md) says what each
    flag sets. The script requires the checks that every repository of the fleet has. The second command adds the six of
    a Go tool.
 
    ```sh
-   ONLY=foo APPLY=1 WITH_PROTECTION=1 WITH_TOKEN_FLIP=1 ./scripts/apply-repo-settings.sh
+   ONLY=foo APPLY=1 WITH_PROTECTION=1 WITH_TOKEN_FLIP=1 WITH_IMMUTABLE=1 ./scripts/apply-repo-settings.sh
    gh api -X POST repos/akira-toriyama/foo/branches/main/protection/required_status_checks/contexts \
      -f 'contexts[]=ci / test (ubuntu-latest)' -f 'contexts[]=ci / test (macos-latest)' \
      -f 'contexts[]=extras (ubuntu-latest)' -f 'contexts[]=extras (macos-latest)' \
@@ -63,7 +70,15 @@ The steps are for a tool called foo.
    (sourceBuiltCLI { name = "foo"; })
    ```
 
-The template has no release workflow and no formula or cask for the tap, so there is no step for a first release.
+### The release and the tap
+
+A push to `main` with a commit that raises the version makes `release.yml` draft the next release and attach the
+archives, `checksums.txt` and the Homebrew cask to it. Publishing that draft is the release, and `update-tap.yml` then
+writes the cask to [homebrew-tap](https://github.com/akira-toriyama/homebrew-tap). The first release needs nothing more
+than the later ones, and nobody edits the tap.
+
+[go-release](https://github.com/akira-toriyama/.github/blob/main/docs/go-release.md) says how to check and publish a
+draft, and what to do when a run fails.
 
 ### Its first dependency
 
@@ -103,8 +118,10 @@ this repository's `glyph.toml` is its machine-readable form.
 
 ## How it is kept working
 
-[`template.yml`](.github/workflows/template.yml) makes a new tool out of this repository, checks it and builds it with
-nix, on every pull request and once a week. On `main` it also compares the template with the tools in use.
+[`template.yml`](.github/workflows/template.yml) runs on every pull request and once a week. It makes a new tool out of
+this repository, checks it and builds it with nix, and it builds the files of a release without attaching them. On
+`main` it also runs glyph's part of the release without writing a draft, and compares the template with the tools in
+use.
 
 - **A red run** is mailed by GitHub, and it stops `init.sh`. The repair is a pull request here.
 - **A red `drift`** lists lines that every tool has and the template does not, or that the template has and no tool

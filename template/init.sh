@@ -93,6 +93,9 @@ END
     fi
 
     git mv -f template/cli/README.md template/cli/CLAUDE.md .
+    # Not among the template's own workflows: fleet-sync gives the key for writing
+    # to the Homebrew tap to each repository that has this file there.
+    git mv template/cli/update-tap.yml .github/workflows/
     git rm -r --quiet template .github/workflows/template.yml
     rm -rf template
 
