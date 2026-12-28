@@ -31,7 +31,7 @@ go-template は、akira-toriyama の新しい Go の CLI の repo を作るた�
 - `cmd/go-template/main.go` — `os.Exit(cli.Execute())` だけ。
 - `internal/cli` — 引数、stream、エラーの形、exit code の契約。exit code と `kind` は定数で、`go-template --help` が
   その定数から出す。
-- `internal/version` — build の版（ldflags で注入し、無ければ VCS の stamp）。
+- `internal/version` — build の版（ldflags で注入し、無ければ Go が binary に埋めた module の版か VCS の stamp）。
 - `flake.nix` — source からの `nix run`（版は `dev` と答える）と、道具の揃った `nix develop`。
 
 層の契約の正本は、各 package の冒頭の doc comment。

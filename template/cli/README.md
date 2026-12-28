@@ -9,7 +9,7 @@ go install github.com/akira-toriyama/go-template/cmd/go-template@latest
 nix run github:akira-toriyama/go-template -- --version  # without installing it
 ```
 
-Both build from source, and report their version as `dev`.
+Both build from source. The first reports the version that it installed, and the second reports `dev`.
 
 ## The contract is `go-template --help`
 
