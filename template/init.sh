@@ -37,8 +37,8 @@ fail() {
 # start from it.
 template_status() {
     local run conclusion age url
-    # A pull request from a fork's main counts as a run on main, and has only one
-    # of the two jobs.
+    # A pull request from a fork's main counts as a run on main, and has only two
+    # of the four jobs.
     if ! run="$(gh run list -R "$template" --workflow template.yml --branch main \
         --status completed --limit 20 --json conclusion,createdAt,event,url --jq '
             map(select(.event != "pull_request"))[0] // empty
