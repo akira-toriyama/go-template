@@ -49,7 +49,7 @@
         devShells.default = pkgs.mkShell {
           # pkgs.go, not a pinned go_1_xx: nixpkgs removes EOL versions. go
           # switches up to go.mod's `toolchain` when that is newer.
-          packages = [ pkgs.go pkgs.golangci-lint pkgs.govulncheck pkgs.goreleaser ];
+          packages = [ pkgs.go pkgs.golangci-lint pkgs.govulncheck ];
         };
       });
 }

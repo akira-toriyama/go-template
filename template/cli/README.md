@@ -27,7 +27,7 @@ It lists the flags, the form of an error and the exit codes of the build you hav
 ```sh
 sh scripts/check.sh                   # build / vet / gofmt / test -race / lint / smoke
 nix build                             # the same tool, built by flake.nix
-nix develop                           # optional: go, golangci-lint, govulncheck, goreleaser
+nix develop                           # optional: go, golangci-lint, govulncheck
 glyph lint --range origin/main..HEAD  # before pushing: the check CI runs
 ```
 
