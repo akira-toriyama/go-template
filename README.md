@@ -57,13 +57,7 @@ The steps are for a tool called foo.
    gh repo edit akira-toriyama/foo --enable-merge-commit=false --enable-rebase-merge=false
    ```
 
-5. Create the repository's reserved epics on the task board:
-
-   ```sh
-   projects epic provision -r akira-toriyama/foo
-   ```
-
-6. To have the command on the PATH of a Mac that dotfiles sets up, add this line to
+5. To have the command on the PATH of a Mac that dotfiles sets up, add this line to
    `home/modules/packages.nix` there. The command then builds the `main` of the local clone when that has moved.
 
    ```nix
