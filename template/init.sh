@@ -116,12 +116,6 @@ END
         name="$name" old="$placeholder" new="$description" \
             xargs -0 perl -pi -e 's/\Q$ENV{old}\E/$ENV{new}/g; s/go-template/$ENV{name}/g'
 
-    # The title of the README is the name, a word that Vale does not know.
-    local words=.github/vale/config/vocabularies/Repo/accept.txt
-    [ -e "$words" ] ||
-        echo '# Words this repository uses that Vale does not know, one per line.' >"$words"
-    echo "$name" >>"$words"
-
     # Added first: git grep does not see a renamed file that is not in the index.
     git add -A
     local left
