@@ -107,7 +107,7 @@ The tool parses its flags by hand. A tool with subcommands uses [cobra](https://
 ```sh
 sh scripts/check.sh                   # build / vet / gofmt / test -race / lint / smoke
 nix build                             # the same tool, built by flake.nix
-nix develop                           # optional: go, golangci-lint, govulncheck, goreleaser
+nix develop                           # optional: go, golangci-lint, govulncheck
 ./template/drift.sh                   # compare the template with the tools in use
 glyph lint --range origin/main..HEAD  # before pushing: the check CI runs
 ```
