@@ -102,6 +102,14 @@ The comment at the top of `flake.nix` says that there is no dependency: rewrite 
 The tool parses its flags by hand. A tool with subcommands uses [cobra](https://github.com/spf13/cobra), in the form of
 [`internal/cli` in cifail](https://github.com/akira-toriyama/cifail/tree/main/internal/cli).
 
+cobra rejects an argument with a plain error, and the template reports a plain error as `internal`. To keep the exit
+codes that the tests of `internal/cli` check, do two things there:
+
+- Report a plain error as `usage`, as `finish` does in cifail, and return each error of the tool's own as a
+  `*cliError`. A failed write is one of them.
+- Keep printing the version with `write`, from a `--version` flag that the tool defines. cobra's `Version` field returns
+  a failed write as a plain error.
+
 ## Development
 
 ```sh
