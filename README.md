@@ -36,9 +36,10 @@ says which finds rule a name out.
 
 3. Add the repository to [`repos.toml`](https://github.com/akira-toriyama/.github/blob/main/repos.toml) with a pull
    request to `.github`. Do not put this off: until the merge, every run of `fleet-sync`, `glyph-pin-rewrite` and
-   `repo-settings-sync` there ends red, and each of them runs daily. The merge starts the run that sets the
-   repository's basic settings. Then start the run that brings the standard files and the secrets, among them the key
-   for writing to the Homebrew tap:
+   `repo-settings-sync` there ends red, and each of them runs daily. The merge starts the run of `repo-settings-sync`
+   that sets the repository's basic settings. That run ends red with `mismatched`, and so does each daily one until
+   step 4 makes CodeQL analyze Go. Then start the run that brings the standard files and the secrets, among them the
+   key for writing to the Homebrew tap:
 
    ```toml
    [repos.foo]
@@ -56,7 +57,8 @@ says which finds rule a name out.
    a Go tool.
 
    ```sh
-   ONLY=foo APPLY=1 WITH_PROTECTION=1 WITH_TOKEN_FLIP=1 WITH_IMMUTABLE=1 ./scripts/apply-repo-settings.sh
+   ONLY=foo APPLY=1 WITH_PROTECTION=1 WITH_TOKEN_FLIP=1 WITH_IMMUTABLE=1 WITH_CODEQL=1 \
+     ./scripts/apply-repo-settings.sh
    gh api -X POST repos/akira-toriyama/foo/branches/main/protection/required_status_checks/contexts \
      -f 'contexts[]=ci / test (ubuntu-latest)' -f 'contexts[]=ci / test (macos-latest)' \
      -f 'contexts[]=extras (ubuntu-latest)' -f 'contexts[]=extras (macos-latest)' \
