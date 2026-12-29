@@ -111,6 +111,8 @@ END
         mkdir -p "$(dirname "${path//go-template/$name}")"
         git mv "$path" "${path//go-template/$name}"
     done
+    # git mv leaves the emptied folder behind.
+    find cmd -type d -empty -delete
     # shellcheck disable=SC2016 # the variables are perl's
     git grep -lzI -e go-template -e "$placeholder" |
         name="$name" old="$placeholder" new="$description" \

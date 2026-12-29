@@ -10,6 +10,11 @@ CI as it is. This repository releases nothing: its `release.yml` skips its jobs 
 
 The steps are for a tool called foo.
 
+Before step 1, look for a free name with `repo-name-check <name>...`, a command that dotfiles installs. The repository
+has the name of the command. The skill
+[`github-practices`](https://github.com/akira-toriyama/dotfiles/blob/main/chezmoi/private_dot_claude/skills/github-practices/SKILL.md)
+says which finds rule a name out.
+
 1. Create the repository. Its first CI runs pass, and they draft no release. The description is also the one that the
    Homebrew cask shows, and a repository without one cannot build a release.
 
@@ -30,8 +35,10 @@ The steps are for a tool called foo.
    ```
 
 3. Add the repository to [`repos.toml`](https://github.com/akira-toriyama/.github/blob/main/repos.toml) with a pull
-   request to `.github`. The merge starts the run that sets the repository's basic settings. Then start the run that
-   brings the standard files and the secrets, among them the key for writing to the Homebrew tap:
+   request to `.github`. Do not put this off: until the merge, every run of `fleet-sync`, `glyph-pin-rewrite` and
+   `repo-settings-sync` there ends red, and each of them runs daily. The merge starts the run that sets the
+   repository's basic settings. Then start the run that brings the standard files and the secrets, among them the key
+   for writing to the Homebrew tap:
 
    ```toml
    [repos.foo]
