@@ -115,6 +115,11 @@ jobs:
             *) exit 1 ;;
           esac
 
+      # vale.yml is red on the first push of a new tool whose name is not in the
+      # words that it accepts.
+      - name: Vale knows its name
+        run: nix run --inputs-from . nixpkgs#vale -- README.md
+
       - name: The checks change no committed file
         run: |
           git status --short
