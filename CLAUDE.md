@@ -26,7 +26,8 @@ go-template は、akira-toriyama の新しい Go の CLI の repo を作るた�
 - `template/cli/update-tap.yml` は、`init.sh` が `.github/workflows/` に移す。ここでは `.github/workflows/` に置かない。
   置くと、fleet-sync が tap に書き込む鍵をこの repo にも配る。
 - `init.sh` は、動かした場所の checkout を書き換える。手元で試すときは、一時フォルダに `git clone` した写しで動かす。
-  `template.yml` の `copy` が、同じことを pull request ごとに確かめる。
+  `template.yml` の `copy` が、同じことを pull request ごとに確かめる。Bash のサンドボックスの外で実行する。中では `gh` が
+  テンプレートの検査を読めず、何も変えずに止まる。
 
 ## 配置（依存の向き: cmd → cli → version。version は repo の中の何も import しない）
 
